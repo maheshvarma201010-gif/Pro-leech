@@ -15,7 +15,10 @@ from bot.core.config_manager import BinConfig
 from bot.helper.ext_utils.bot_utils import sync_to_async
 
 
-VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".webm", ".ts", ".m2ts")
+VIDEO_EXTS = (
+    ".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm",
+    ".m4v", ".mpg", ".mpeg", ".3gp", ".ogv", ".ts", ".m2ts",
+)
 
 
 class MergeVideos:
@@ -23,6 +26,7 @@ class MergeVideos:
         self._listener = listener
         self._processed_bytes = 0
         self._start_time = 0
+        self.total_size = 0
         self.error = ""
 
     @property
@@ -45,7 +49,7 @@ class MergeVideos:
             self._processed_bytes = ospath.getsize(output_path)
 
     def _escape_concat_path(self, f_path):
-        return f_path.replace("\\", "\\\\").replace("'", "'\\''")
+        return f_path.replace("\\", "\\\\").replace("'", "\\'")
 
     async def _get_available_output_path(self, dirpath, name):
         output_path = ospath.join(dirpath, f"{name}_merged.mkv")
@@ -79,9 +83,12 @@ class MergeVideos:
             ):
                 videos.append(f_path)
         videos = natsorted(videos)
-        if not videos:
-            LOGGER.warning(f"MergeVideos: no video files found in {dirpath}")
+        if len(videos) < 2:
+            LOGGER.warning(f"MergeVideos: Not enough video files found in {dirpath} to merge")
             return None
+
+        for v in videos:
+            self.total_size += ospath.getsize(v)
 
         concat_path = ospath.join(DOWNLOAD_DIR, f"madara_{self._listener.mid}.txt")
         try:
@@ -93,7 +100,10 @@ class MergeVideos:
                 BinConfig.FFMPEG_NAME, "-hide_banner", "-loglevel", "error",
                 "-f", "concat", "-safe", "0",
                 "-i", concat_path,
+                "-map", "0",
                 "-c", "copy",
+                "-fflags", "+genpts",
+                "-avoid_negative_ts", "make_zero",
                 output_path,
             ]
 
@@ -113,6 +123,8 @@ class MergeVideos:
                     stderr = ""
                 self.error = f"Merge failed: {stderr or 'ffmpeg exited with error'}"
                 LOGGER.error(f"MergeVideos: ffmpeg failed: {stderr}")
+                if await aiopath.exists(output_path):
+                    await remove(output_path)
                 return None
 
             for v in videos:

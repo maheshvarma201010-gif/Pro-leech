@@ -24,7 +24,7 @@ class MergeStatus:
 
     def progress(self):
         try:
-            return f"{min(self._obj.processed_bytes / self.listener.size * 100, 100):.2f}%"
+            return f"{min(self._obj.processed_bytes / self._obj.total_size * 100, 100):.2f}%"
         except ZeroDivisionError:
             return "0%"
 
@@ -41,11 +41,11 @@ class MergeStatus:
         return self.listener.name
 
     def size(self):
-        return get_readable_file_size(self.listener.size)
+        return get_readable_file_size(self._obj.total_size)
 
     def eta(self):
         try:
-            remaining = (self.listener.size - self._obj.processed_bytes) / (self._obj.processed_bytes / (time() - self._start_time))
+            remaining = (self._obj.total_size - self._obj.processed_bytes) / (self._obj.processed_bytes / (time() - self._start_time))
             return get_readable_time(remaining)
         except (ZeroDivisionError, OverflowError):
             return "-"
