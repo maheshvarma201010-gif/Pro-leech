@@ -1129,8 +1129,10 @@ class TaskConfig:
         splitter = AudioSplitter(self)
         LOGGER.info(f"AudioSplitter: Starting split for {self.name}")
         res = await splitter.split(dl_path)
-        if isinstance(res, list) and len(res) == 1:
-            return res[0]
+        if isinstance(res, list):
+            if len(res) == 1:
+                return res[0]
+            return ospath.dirname(res[0])
         return dl_path
 
     async def proceed_merge(self, dl_path, gid):

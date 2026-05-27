@@ -183,35 +183,60 @@ Examples:
 
 ---
 
-## 🧭 Deployment Notes
+## 🧭 Deployment Guide
 
-### 🖥️ VPS Deployment (One-Click)
-We provide a `deploy.sh` script for easy setup on Ubuntu/Debian VPS.
+### 🖥️ VPS Deployment
 
+#### Method 1: One-Click Deploy (Recommended)
+This script handles all system dependencies, Python environment, and repository setup.
 ```bash
 wget https://raw.githubusercontent.com/irisXDR/NEO-WZML/master/deploy.sh
 chmod +x deploy.sh
 ./deploy.sh
 ```
 
-### 🟣 Heroku Deployment
-NEO-WZML supports Heroku via `heroku.yml` (Container Stack).
+#### Method 2: Manual Setup
+1. **Update System:** `sudo apt update && sudo apt upgrade -y`
+2. **Install Dependencies:** `sudo apt install -y python3 python3-pip python3-venv ffmpeg aria2 qbittorrent git libmagic1`
+3. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
+4. **Create Venv:** `python3 -m venv venv && source venv/bin/activate`
+5. **Install Requirements:** `pip install -r requirements.txt`
+6. **Configure:** `cp sample_config.py config.py` (Edit with your values)
+7. **Start:** `python3 -m bot`
 
-1. Create a new app on Heroku.
-2. Set `HEROKU_APP_NAME` and your `API_KEY`.
-3. Set your Config Vars in Heroku Settings.
-4. Deploy using Heroku CLI:
+### 🐳 Docker Deployment (Cross-Platform)
+1. **Install Docker & Docker Compose.**
+2. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
+3. **Configure:** `cp sample_config.py config.py` (Edit required variables)
+4. **Build & Run:** `docker compose up -d --build`
+5. **Monitor Logs:** `docker compose logs -f`
+
+### 🟣 Heroku Deployment
+NEO-WZML uses the **Heroku Container Stack**.
+
+1. **Install Heroku CLI** and login: `heroku login`
+2. **Create App:** `heroku create your-app-name`
+3. **Set Stack:** `heroku stack:set container`
+4. **Configure Vars:** Go to Heroku Dashboard > Settings > Reveal Config Vars. Add all required variables from `sample_config.py`.
+5. **Deploy:**
    ```bash
-   heroku stack:set container
    git push heroku master
    ```
 
-- 🌐 Port `880` serves the FastAPI web UI, file selector, and qBittorrent proxy.
-- 🔗 Port `8880` is used for `rclone serve` when configured.
-- 🛡️ `docker-compose.yml` includes an optional Gluetun VPN scaffold for torrent traffic.
-- 🍃 MongoDB is required for persistent settings, user data, and task metadata.
-- 🧾 `sample_config.py` is the source of truth for advanced configuration.
-- ⚙️ `update.py` supports a small environment-variable override allow-list for container deployments.
+### ☁️ Other Platforms (Railway, Render, Koyeb)
+1. **Create Account** on the respective platform.
+2. **New Service:** Connect your GitHub fork of NEO-WZML.
+3. **Build Command:** `uv pip install -r requirements.txt` (if using uv) or `pip install -r requirements.txt`
+4. **Start Command:** `python3 -m bot`
+5. **Environment Variables:** Map all variables from `sample_config.py` to the platform's Environment Settings.
+
+---
+
+## ⚙️ Key Deployment Notes
+- 🌐 **Web UI:** Port `880` serves the file selector. Set `BASE_URL` to your public URL.
+- 🔗 **Rclone Serve:** Uses port `8880` if enabled.
+- 🛡️ **VPN:** `docker-compose.yml` includes optional Gluetun support for secure torrenting.
+- 🍃 **Database:** MongoDB is mandatory for all deployments to store user settings and task states.
 
 ---
 
