@@ -93,7 +93,8 @@ ARCH_EXT = [
 
 VIDEO_EXTENSIONS = (
     '.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm',
-    '.m4v', '.mpg', '.mpeg', '.3gp', '.ogv', '.ts', '.m2ts'
+    '.m4v', '.mpg', '.mpeg', '.3gp', '.ogv', '.ts', '.m2ts',
+    '.vob', '.divx', '.xvid', '.asf', '.rm', '.rmvb', '.f4v'
 )
 MIN_VIDEO_SIZE = 100 * 1024 * 1024
 

@@ -85,6 +85,7 @@ NEO-WZML is built for people who move a lot of files through Telegram and cloud 
 | `-z` / `-e` | Compress or extract before upload |
 | `-zim` | ZIP only images into `Images.zip`, keeping videos/files normal |
 | `-mv` | Merge folder videos into one `.mkv` with FFmpeg concat |
+| `-as` | Split audio tracks from a video into separate files |
 | `-ff` | Run configured FFmpeg command presets |
 | `-ss` / `-sv` | Generate screenshots or sample videos |
 | Metadata tools | Apply title, audio, video, and subtitle metadata |
@@ -165,6 +166,7 @@ Send `/help` inside Telegram for the complete live command list.
 | `-e [password]` | Extract before upload |
 | `-zim` / `-zipimages` | ZIP only images into one archive |
 | `-mv` | Merge videos in a folder |
+| `-as` | Split audio tracks into separate videos |
 | `-up <destination>` | Override upload destination |
 | `-i <N>` | Process consecutive messages as a multi-task |
 | `-ud <name[,name]\|all>` | Select configured Telegram dump destinations |
@@ -175,12 +177,34 @@ Examples:
 /mirror magnet:?xt=urn:btih:... -s -z
 /leech https://example.com/folder -zim
 /leech gdrive-folder-link -mv
+/leech video-link -as
 /mirror link -up remote:path -n CustomName
 ```
 
 ---
 
 ## 🧭 Deployment Notes
+
+### 🖥️ VPS Deployment (One-Click)
+We provide a `deploy.sh` script for easy setup on Ubuntu/Debian VPS.
+
+```bash
+wget https://raw.githubusercontent.com/irisXDR/NEO-WZML/master/deploy.sh
+chmod +x deploy.sh
+./deploy.sh
+```
+
+### 🟣 Heroku Deployment
+NEO-WZML supports Heroku via `heroku.yml` (Container Stack).
+
+1. Create a new app on Heroku.
+2. Set `HEROKU_APP_NAME` and your `API_KEY`.
+3. Set your Config Vars in Heroku Settings.
+4. Deploy using Heroku CLI:
+   ```bash
+   heroku stack:set container
+   git push heroku master
+   ```
 
 - 🌐 Port `880` serves the FastAPI web UI, file selector, and qBittorrent proxy.
 - 🔗 Port `8880` is used for `rclone serve` when configured.

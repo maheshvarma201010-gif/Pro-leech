@@ -13,12 +13,10 @@ from natsort import natsorted
 from bot import LOGGER, DOWNLOAD_DIR
 from bot.core.config_manager import BinConfig
 from bot.helper.ext_utils.bot_utils import sync_to_async
+from bot.helper.ext_utils.files_utils import VIDEO_EXTENSIONS
 
 
-VIDEO_EXTS = (
-    ".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm",
-    ".m4v", ".mpg", ".mpeg", ".3gp", ".ogv", ".ts", ".m2ts",
-)
+VIDEO_EXTS = VIDEO_EXTENSIONS
 
 
 class MergeVideos:

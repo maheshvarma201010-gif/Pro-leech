@@ -5,7 +5,7 @@ from asyncio import sleep
 from functools import partial
 from html import escape
 from io import BytesIO
-from os import getcwd
+from os import getcwd, path as ospath, walk
 from re import sub
 from time import time
 
@@ -66,6 +66,7 @@ ffset_options = [
     "VIDEO_METADATA",
     "SUBTITLE_METADATA",
     "MERGE_VIDEO",
+    "AUDIO_SPLIT",
 ]
 advanced_options = [
     "EXCLUDED_EXTENSIONS",
@@ -107,6 +108,7 @@ fname_dict = {
     "VIDEO_METADATA": "Video Metadata",
     "SUBTITLE_METADATA": "Subtitle Metadata",
     "MERGE_VIDEO": "Merge Video",
+    "AUDIO_SPLIT": "Audio Split",
     "YT_DLP_OPTIONS": "YT-DLP Options",
     "USER_COOKIE_FILE": "Cookie File",
     "EXCLUDED_EXTENSIONS": "Excluded Extensions",
@@ -609,6 +611,9 @@ async def get_user_settings(from_user, stype="main"):
             buttons.data_button(
                 "Reset All", f"userset {user_id} confirm_reset_all", position="footer"
             )
+
+        buttons.data_button("Export Settings", f"userset {user_id} export", position="footer")
+        buttons.data_button("Import Settings", f"userset {user_id} import", position="footer")
         buttons.data_button("Close", f"userset {user_id} close", position="footer")
 
         text = BotTheme(
@@ -1119,6 +1124,12 @@ async def get_user_settings(from_user, stype="main"):
         else:
             buttons.data_button("Enable Merge Video", f"userset {user_id} tog MERGE_VIDEO t")
 
+        audio_split_setting = user_dict.get("AUDIO_SPLIT", False)
+        if audio_split_setting:
+            buttons.data_button("Disable Audio Split", f"userset {user_id} tog AUDIO_SPLIT f")
+        else:
+            buttons.data_button("Enable Audio Split", f"userset {user_id} tog AUDIO_SPLIT t")
+
         buttons.data_button("Back", f"userset {user_id} back", "footer")
         buttons.data_button("Close", f"userset {user_id} close", "footer")
         btns = buttons.build_menu(2)
@@ -1132,6 +1143,7 @@ async def get_user_settings(from_user, stype="main"):
  • <b>Video Metadata:</b> {display_video_meta}
  • <b>Subtitle Metadata:</b> {display_subtitle_meta}
  • <b>Merge Video:</b> {'Enabled' if merge_video_setting else 'Disabled'}
+ • <b>Audio Split:</b> {'Enabled' if audio_split_setting else 'Disabled'}
 
 <blockquote><i>💡 Metadata is applied to files during upload. Use dynamic variables like {{filename}}, {{basename}}, {{audiolang}}.</i></blockquote>"""
 
@@ -1586,6 +1598,106 @@ async def event_handler(client, query, pfunc, rfunc, photo=False, document=False
 
 
 @new_task
+async def export_user_settings(client, query):
+    user_id = query.from_user.id
+    user_dict = user_data.get(user_id, {}).copy()
+    if not user_dict:
+        return await query.answer("No settings to export!", show_alert=True)
+
+    await query.answer("Exporting settings...", show_alert=True)
+
+    import zipfile
+    from io import BytesIO
+
+    zip_buffer = BytesIO()
+    with zipfile.ZipFile(zip_buffer, "a", zipfile.ZIP_DEFLATED, False) as zip_file:
+        # Save database data
+        import json
+        # Remove keys that shouldn't be exported if any
+        for key in ("SUDO", "AUTH", "VERIFY_TOKEN", "VERIFY_TIME"):
+            user_dict.pop(key, None)
+
+        zip_file.writestr("user_data.json", json.dumps(user_dict, indent=4))
+
+        # Save files
+        files_to_include = {
+            f"thumbnails/{user_id}.jpg": "thumbnail.jpg",
+            f"rclone/{user_id}.conf": "rclone.conf",
+            f"tokens/{user_id}.pickle": "token.pickle",
+            f"cookies/{user_id}/cookies.txt": "cookies.txt"
+        }
+
+        for local_path, zip_path in files_to_include.items():
+            if ospath.exists(local_path):
+                zip_file.write(local_path, zip_path)
+
+    zip_buffer.seek(0)
+    zip_buffer.name = f"settings_{user_id}.zip"
+    await send_file(query.message, zip_buffer, f"Settings backup for {query.from_user.mention}")
+
+@new_task
+async def import_user_settings(client, query):
+    user_id = query.from_user.id
+    handler_dict[user_id] = False
+
+    async def _process_import(client, message):
+        if not message.document or not message.document.file_name.endswith(".zip"):
+            await send_message(message, "Please send a valid settings zip file!")
+            return
+
+        zip_path = await message.download()
+        import zipfile
+        import json
+        from aiofiles import open as aiopen
+
+        try:
+            with zipfile.ZipFile(zip_path, "r") as zip_ref:
+                if "user_data.json" not in zip_ref.namelist():
+                    await send_message(message, "Invalid settings zip: user_data.json missing!")
+                    return
+
+                # Load user data
+                with zip_ref.open("user_data.json") as f:
+                    data = json.load(f)
+
+                # Update memory and DB
+                user_data[user_id] = data
+                await database.update_user_data(user_id)
+
+                # Restore files
+                extract_map = {
+                    "thumbnail.jpg": f"thumbnails/{user_id}.jpg",
+                    "rclone.conf": f"rclone/{user_id}.conf",
+                    "token.pickle": f"tokens/{user_id}.pickle",
+                    "cookies.txt": f"cookies/{user_id}/cookies.txt"
+                }
+
+                for zip_name, dest_path in extract_map.items():
+                    if zip_name in zip_ref.namelist():
+                        await makedirs(ospath.dirname(dest_path), exist_ok=True)
+                        with zip_ref.open(zip_name) as source, open(dest_path, "wb") as target:
+                            target.write(source.read())
+                        # Update DB with file
+                        await database.update_user_doc(user_id, fname_dict.get(zip_name.upper().replace(".","_"), zip_name), dest_path)
+
+            await send_message(message, "Settings imported successfully!")
+            await update_user_settings(query)
+        except Exception as e:
+            LOGGER.error(f"Import failed: {e}")
+            await send_message(message, f"Import failed: {e}")
+        finally:
+            if ospath.exists(zip_path):
+                await remove(zip_path)
+
+    buttons = ButtonMaker()
+    buttons.data_button("Stop", f"userset {user_id} back")
+    await edit_message(query.message, "Send the settings zip file to import.", buttons.build_menu(1))
+
+    pfunc = _process_import
+    rfunc = partial(update_user_settings, query)
+    await event_handler(client, query, pfunc, rfunc, document=True)
+
+@new_task
 async def edit_user_settings(client, query):
     from_user = query.from_user
     user_id = from_user.id
@@ -1697,7 +1809,7 @@ async def edit_user_settings(client, query):
             back_to = "gdrive"
         elif data[3] in ["USER_TOKENS", "USE_DEFAULT_COOKIE"]:
             back_to = "general"
-        elif data[3] == "MERGE_VIDEO":
+        elif data[3] in ["MERGE_VIDEO", "AUDIO_SPLIT"]:
             back_to = "ffset"
         else:
             back_to = "leech"
@@ -1939,6 +2051,11 @@ async def edit_user_settings(client, query):
         user_dict.pop(data[3], None)
         await database.update_user_data(user_id)
         await get_menu(data[3], message, user_id)
+    elif data[2] == "export":
+        await export_user_settings(client, query)
+    elif data[2] == "import":
+        await query.answer()
+        await import_user_settings(client, query)
     elif data[2] == "confirm_reset_all":
         await query.answer()
         buttons = ButtonMaker()

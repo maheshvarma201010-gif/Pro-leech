@@ -146,6 +146,7 @@ class TaskConfig:
         self.seed = False
         self.join = False
         self.merge_video = False
+        self.audio_split = False
         self.private_link = False
         self.stop_duplicate = False
         self.sample_video = False
@@ -342,6 +343,9 @@ class TaskConfig:
 
         if not self.merge_video:
             self.merge_video = self.user_dict.get("MERGE_VIDEO", False)
+
+        if not self.audio_split:
+            self.audio_split = self.user_dict.get("AUDIO_SPLIT", False)
 
         if not self.is_leech:
             self.stop_duplicate = (
@@ -1118,6 +1122,16 @@ class TaskConfig:
         async with task_dict_lock:
             task_dict[self.mid] = SevenZStatus(self, sevenz, gid, "Zip")
         return await sevenz.zip(dl_path, up_path, pswd)
+
+    async def proceed_audio_split(self, dl_path, gid):
+        from bot.helper.ext_utils.audio_split_utils import AudioSplitter
+
+        splitter = AudioSplitter(self)
+        LOGGER.info(f"AudioSplitter: Starting split for {self.name}")
+        res = await splitter.split(dl_path)
+        if isinstance(res, list) and len(res) == 1:
+            return res[0]
+        return dl_path
 
     async def proceed_merge(self, dl_path, gid):
         from bot.helper.ext_utils.merge_utils import MergeVideos
