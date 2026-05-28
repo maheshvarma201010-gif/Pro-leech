@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 import re
 from asyncio import gather, sleep
@@ -146,6 +146,9 @@ class TaskConfig:
         self.seed = False
         self.join = False
         self.merge_video = False
+        self.compress_video = False
+        self.compress_quality = ""
+        self.rmstream = False
         self.audio_split = False
         self.private_link = False
         self.stop_duplicate = False
@@ -343,6 +346,14 @@ class TaskConfig:
 
         if not self.merge_video:
             self.merge_video = self.user_dict.get("MERGE_VIDEO", False)
+
+        if not self.compress_video:
+            self.compress_video = self.user_dict.get("COMPRESS_VIDEO", False)
+        if not self.compress_quality:
+            self.compress_quality = self.user_dict.get("COMPRESS_QUALITY", "")
+
+        if not self.rmstream:
+            self.rmstream = self.user_dict.get("RMSTREAM", False)
 
         if not self.audio_split:
             self.audio_split = self.user_dict.get("AUDIO_SPLIT", False)
@@ -1154,6 +1165,140 @@ class TaskConfig:
             self.is_cancelled = True
             await self.on_upload_error(merger.error)
             return False
+        return dl_path
+
+    async def proceed_rmstream(self, dl_path, gid):
+        from bot.helper.ext_utils.media_utils import get_streams
+        from bot.helper.ext_utils.rmstream_utils import RMStream
+        from bot.helper.mirror_leech_utils.status_utils.rmstream_status import RMStreamStatus
+        from bot.helper.telegram_helper.button_build import ButtonMaker
+        from pyrogram.handlers import CallbackQueryHandler
+        from pyrogram import filters
+        from asyncio import Event
+
+        is_file = await aiopath.isfile(dl_path)
+        files = []
+        if is_file:
+            files.append(dl_path)
+        else:
+            for dirpath, _, fs in await sync_to_async(walk, dl_path):
+                for f in fs:
+                    f_path = ospath.join(dirpath, f)
+                    is_v, _, _ = await get_document_type(f_path)
+                    if is_v:
+                        files.append(f_path)
+
+        if not files:
+            return dl_path
+
+        rms = RMStream(self)
+        for f_path in files:
+            streams = await get_streams(f_path)
+            if not streams:
+                continue
+
+            audio_streams = [s for s in streams if s["codec_type"] == "audio"]
+            subtitle_streams = [s for s in streams if s["codec_type"] == "subtitle"]
+
+            if not audio_streams and not subtitle_streams:
+                continue
+
+            selected_audios = set()
+            selected_subtitles = set()
+            event = Event()
+
+            def _get_kb():
+                buttons = ButtonMaker()
+                for s in audio_streams:
+                    idx = s["index"]
+                    lang = s.get("tags", {}).get("language", "und")
+                    title = s.get("tags", {}).get("title", f"Audio {idx}")
+                    state = "✅" if idx in selected_audios else "❌"
+                    buttons.data_button(f"{state} {lang} - {title}", f"rms {self.mid} a {idx}")
+                for s in subtitle_streams:
+                    idx = s["index"]
+                    lang = s.get("tags", {}).get("language", "und")
+                    title = s.get("tags", {}).get("title", f"Sub {idx}")
+                    state = "✅" if idx in selected_subtitles else "❌"
+                    buttons.data_button(f"{state} {lang} - {title}", f"rms {self.mid} s {idx}")
+                buttons.data_button("Done", f"rms {self.mid} done")
+                return buttons.build_menu(2)
+
+            msg = await send_message(self.message, f"Select tracks to KEEP for <code>{ospath.basename(f_path)}</code>:", _get_kb())
+
+            async def _rms_callback(_, query):
+                data = query.data.split()
+                if int(data[1]) != self.mid: return
+                if data[2] == "a":
+                    idx = int(data[3])
+                    if idx in selected_audios: selected_audios.remove(idx)
+                    else: selected_audios.add(idx)
+                    await edit_message(msg, msg.text, _get_kb())
+                elif data[2] == "s":
+                    idx = int(data[3])
+                    if idx in selected_subtitles: selected_subtitles.remove(idx)
+                    else: selected_subtitles.add(idx)
+                    await edit_message(msg, msg.text, _get_kb())
+                elif data[2] == "done":
+                    event.set()
+                await query.answer()
+
+            handler = TgClient.bot.add_handler(CallbackQueryHandler(_rms_callback, filters=filters.regex(f"^rms {self.mid}")), group=-1)
+
+            try:
+                await wait_for(event.wait(), timeout=120)
+            except:
+                pass
+            finally:
+                TgClient.bot.remove_handler(*handler)
+                await delete_message(msg)
+
+            if selected_audios or selected_subtitles:
+                async with task_dict_lock:
+                    task_dict[self.mid] = RMStreamStatus(self, rms, gid)
+                self.progress = False
+                async with cpu_eater_lock:
+                    self.progress = True
+                    res = await rms.remove_streams(f_path, list(selected_audios), list(selected_subtitles))
+                    if res:
+                        await remove(f_path)
+                        if is_file: return res
+                        else: await move(res, f_path)
+        return dl_path
+
+    async def proceed_compress_video(self, dl_path, gid):
+        from bot.helper.ext_utils.compress_utils import CompressVideo
+        from bot.helper.mirror_leech_utils.status_utils.compress_status import CompressStatus
+
+        quality = self.compress_quality or self.user_dict.get("COMPRESS_QUALITY", "720p")
+
+        is_file = await aiopath.isfile(dl_path)
+        files = []
+        if is_file:
+            is_v, _, _ = await get_document_type(dl_path)
+            if is_v: files.append(dl_path)
+        else:
+            for dirpath, _, fs in await sync_to_async(walk, dl_path):
+                for f in fs:
+                    f_path = ospath.join(dirpath, f)
+                    is_v, _, _ = await get_document_type(f_path)
+                    if is_v: files.append(f_path)
+
+        if not files:
+            return dl_path
+
+        cv = CompressVideo(self)
+        for f_path in files:
+            async with task_dict_lock:
+                task_dict[self.mid] = CompressStatus(self, cv, gid)
+            self.progress = False
+            async with cpu_eater_lock:
+                self.progress = True
+                res = await cv.compress(f_path, quality)
+                if res:
+                    await remove(f_path)
+                    if is_file: return res
+                    else: await move(res, f_path)
         return dl_path
 
     async def _is_image_file(self, f_path):

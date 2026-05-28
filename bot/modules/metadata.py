@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (HTTPS://t.me/alonekingstarback)
 
 from asyncio import create_subprocess_exec
 from asyncio.subprocess import PIPE
@@ -76,9 +76,22 @@ async def apply_metadata_title(
                 file_path,
             )
             if metadata_dict:
-                meta["global"].update(
-                    await self.metadata_processor.process(metadata_dict, file_path)
-                )
+                if isinstance(metadata_dict, str):
+                    meta["global"]["title"] = await self.metadata_processor.process({"title": metadata_dict}, file_path)["title"]
+                else:
+                    meta["global"].update(
+                        await self.metadata_processor.process(metadata_dict, file_path)
+                    )
+
+            # If user set a simple string as metadata (e.g. a link), apply it to all tracks
+            if self.metadata_title and isinstance(self.metadata_title, str):
+                val = await self.metadata_processor.process({"val": self.metadata_title}, file_path)["val"]
+                meta["global"]["title"] = val
+                for stream in meta["audio_streams"]:
+                    stream["metadata"]["title"] = val
+                for stream in meta["subtitle_streams"]:
+                    stream["metadata"]["title"] = val
+                meta["video"]["title"] = val
             ext = ospath.splitext(file_path)[1]
             temp_out = f"{ospath.splitext(file_path)[0]}.meta_temp{ext}"
             streams = await get_streams(file_path)

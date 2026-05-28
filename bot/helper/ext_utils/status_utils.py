@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 from asyncio import gather, iscoroutinefunction
 from html import escape
@@ -41,6 +41,8 @@ class MirrorStatus:
     STATUS_YT = "YouTube"
     STATUS_METADATA = "Metadata"
     STATUS_MERGING = "Merging"
+    STATUS_COMPRESSING = "Compressing"
+    STATUS_RMSTREAM = "RMStream"
 
 
 class EngineStatus:
@@ -80,6 +82,8 @@ STATUSES = {
     "PA": MirrorStatus.STATUS_PAUSED,
     "CK": MirrorStatus.STATUS_CHECK,
     "MG": MirrorStatus.STATUS_MERGING,
+    "CP": MirrorStatus.STATUS_COMPRESSING,
+    "RS": MirrorStatus.STATUS_RMSTREAM,
 }
 
 

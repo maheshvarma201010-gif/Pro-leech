@@ -1,325 +1,115 @@
 <!-- markdownlint-disable MD012 MD013 MD033 MD036 MD040 MD041 MD060 -->
 
 <div align="center">
-  <a href="https://github.com/irisXDR/NEO-WZML">
-    <img src="https://iili.io/FLRJNMG.th.png" alt="NEO-WZML Logo" width="140" />
+  <a href="HTTPS://t.me/alonekingstarback">
+    <img src="https://iili.io/FLRJNMG.th.png" alt="hemanth Logo" width="140" />
   </a>
 
-# NEO-WZML
+# hemanth (@alonekingstarback)
 
-**A Mutli Functional Telegram bot to download from anywhere — torrents, Mega, YouTube, Google Drive, rclone, etc — and upload to Telegram, Cloud Drives, DDLs, or any rclone remote. Built-in FFmpeg processing, archive handling, torrent search, RSS monitoring, and web UI for file selection. Based on WZML-X**
+**A Multi Functional Telegram bot to download from anywhere — torrents, Mega, YouTube, Google Drive, rclone, etc — and upload to Telegram, Cloud Drives, DDLs, or any rclone remote. Built-in FFmpeg processing, archive handling, torrent search, RSS monitoring, and web UI for file selection.**
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Docker image](https://img.shields.io/docker/image-size/irisxdr/neo-wzml/latest?logo=docker&label=Docker%20Image&labelColor=161b22&color=2496ed)](https://hub.docker.com/r/irisxdr/neo-wzml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2ea043.svg)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-Channel-2ea043?logo=telegram&labelColor=161b22)](https://t.me/Chiheisen)
+[![Telegram](https://img.shields.io/badge/Telegram-Channel-2ea043?logo=telegram&labelColor=161b22)](HTTPS://t.me/alonekingstarback)
 
-[Channel](https://t.me/Chiheisen) · [Support Group](https://t.me/ChiheisenUnion) · [Issues](https://github.com/irisXDR/NEO-WZML/issues) · [Docker Hub](https://hub.docker.com/r/irisxdr/neo-wzml)
+[Channel](HTTPS://t.me/alonekingstarback) · [Support](HTTPS://t.me/alonekingstarback) · [Owner](HTTPS://t.me/alonekingstarback)
 
 </div>
-
-> 🚧 **Status:** NEO-WZML is active and evolving. Public releases are expected to be usable, but if you hit a bug, please open an issue with logs and the command you ran.
 
 ---
 
 ## 📚 Table of Contents
 
-- [✨ Why NEO-WZML](#-why-neo-wzml)
+- [✨ Why hemanth](#-why-hemanth)
 - [🚀 Highlights](#-highlights)
 - [⚡ Quick Start](#-quick-start)
 - [💬 Commands](#-commands)
+- [🎬 Media Features](#-media-features)
 - [🧭 Deployment Notes](#-deployment-notes)
-- [🆚 What NEO-WZML Adds](#-what-neo-wzml-adds)
-- [🔍 Troubleshooting](#-troubleshooting)
-- [🤝 Support](#-support)
-- [💰 Sponsors and Donations](#-sponsors-and-donations)
 - [🙏 Credits](#-credits)
 - [📄 License](#-license)
 
 ---
 
-## ✨ Why NEO-WZML
+## ✨ Why hemanth
 
-NEO-WZML is built for people who move a lot of files through Telegram and cloud storage. It combines the classic mirror/leech workflow with modern file selection, persistent user settings, strong queue controls, and practical media tools.
+hemanth is built for efficiency. It combines classic mirroring workflows with advanced media tools like compression, track selection, and smart metadata management.
 
-- 🔌 **One bot, many sources:** direct links, torrents, Mega, Google Drive, JDownloader, yt-dlp, Telegram messages, and rclone remotes.
-- 🎯 **Multiple upload targets:** Telegram leech, Google Drive, rclone remotes, GoFile, BuzzHeavier, and PixelDrain.
-- 🌐 **Web file selection:** pick torrent files and Mega folder files before downloading.
-- 🎬 **Media-ready:** split, convert, merge videos, sample videos, screenshots, metadata, thumbnails, and custom FFmpeg pipelines.
-- 🗜️ **Archive workflow:** extract, password-protected ZIPs, image-only ZIPs, split archive handling, and 7z-backed progress.
-- 🛡️ **Operational controls:** MongoDB persistence, queues, per-user limits, cooldowns, verification, auth gates, and safe group behavior.
-- 🐳 **Docker-first deployment:** Compose setup with optional Gluetun scaffolding for VPN-routed torrent traffic.
+- 🔌 **Versatile Sources:** Magnets, Torrents, Direct Links, Mega, GDrive, YT-DLP, Telegram, Rclone.
+- 🎯 **Flexible Uploads:** Telegram (Leech), GDrive, Rclone, GoFile, BuzzHeavier, PixelDrain.
+- 🎬 **Advanced Media Tools:** Video Compression (144p to 4K), RMStream (Track/Subtitle selector), Video Merging.
+- 🗜️ **Archive handling:** Auto-extract, zip, password support.
+- 🛡️ **Strong Controls:** Per-user settings, task limits, queues, and MongoDB persistence.
 
 ---
 
 ## 🚀 Highlights
 
-### 🌐 Download Engines
-
-| Engine | Sources | Strength |
-|--------|---------|----------|
-| Aria2c | Direct links, magnets, torrents | Fast generic downloads |
-| qBittorrent | Magnets and `.torrent` files | Search, selection, seeding |
-| MegaSDK | Mega file and folder links | Native Mega downloads and folder selection |
-| Google Drive | Files and folders | OAuth, service accounts, Team Drives |
-| yt-dlp | YouTube and supported sites | Formats, playlists, audio extraction |
-| Telegram | Messages and chat files | Large Telegram file handling |
-| rclone | Any configured remote | Cloud download and cloud transfer |
-| JDownloader | Premium hosts and containers | Host capture and CAPTCHA-aware flows |
-
-### ☁️ Upload Targets
-
-| Target | Notes |
-|--------|-------|
-| Telegram | Leech as media or document, with captions, thumbnails, dump chats, and splitting |
-| Google Drive | OAuth, service accounts, Team Drives, duplicate checks, and index links |
-| rclone | Upload to any configured remote, including user configs via `mrcc:` |
-| DDL hosts | Upload to GoFile, BuzzHeavier, PixelDrain, or multiple hosts |
-
-### 🎛️ Processing Tools
-
-| Feature | What it does |
-|---------|--------------|
-| `-z` / `-e` | Compress or extract before upload |
-| `-zim` | ZIP only images into `Images.zip`, keeping videos/files normal |
-| `-mv` | Merge folder videos into one `.mkv` with FFmpeg concat |
-| `-as` | Split audio tracks from a video into separate files |
-| `-ff` | Run configured FFmpeg command presets |
-| `-ss` / `-sv` | Generate screenshots or sample videos |
-| Metadata tools | Apply title, audio, video, and subtitle metadata |
-| Filename rules | Prefixes, suffixes, regex swaps, and cleanup rules |
+### 🎬 Powerful Media Processing
+- **Compress Video:** Compress any video to 144p, 240p, 360p, 480p, 720p, 1080p, 2160p or 4K.
+- **RMStream:** Interactive selection of audio tracks and subtitles to keep or remove.
+- **Merge Videos:** Merge multiple videos into one, with optional auto-extraction from archives.
+- **Metadata:** Apply global metadata (links/text) to all media tracks automatically.
 
 ---
 
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/irisXDR/NEO-WZML.git
-cd NEO-WZML
-
+git clone HTTPS://t.me/alonekingstarback.git
+cd hemanth
 cp sample_config.py config.py
-# Edit config.py and set the required values listed below.
-
+# Edit config.py
 docker compose up -d --build
-docker compose logs -f
 ```
-
-Stop the stack:
-
-```bash
-docker compose down
-```
-
-### 🔑 Required Configuration
-
-Create `config.py` from `sample_config.py` and set these first:
-
-| Variable | Purpose |
-|----------|---------|
-| `BOT_TOKEN` | Telegram bot token from BotFather |
-| `OWNER_ID` | Telegram numeric user id of the owner |
-| `TELEGRAM_API` | API id from [my.telegram.org](https://my.telegram.org) |
-| `TELEGRAM_HASH` | API hash from [my.telegram.org](https://my.telegram.org) |
-| `DATABASE_URL` | MongoDB connection string |
-
-Recommended for the full experience:
-
-| Variable | Purpose |
-|----------|---------|
-| `BASE_URL` | Public URL for torrent and Mega web file selection |
-| `RCLONE_PATH` or `GDRIVE_ID` | Default cloud upload destination |
-| `LEECH_DUMP_CHAT` | Default Telegram leech destination |
-| `MEGA_EMAIL` / `MEGA_PASSWORD` | Optional Mega account for better Mega workflows |
-
-> 🔐 Keep tokens, OAuth files, MongoDB URLs, rclone configs, Mega accounts, and service-account JSONs out of public commits.
 
 ---
 
 ## 💬 Commands
 
-Send `/help` inside Telegram for the complete live command list.
+### 📥 Download & Upload
+- `/mirror <link>` - Download and upload to Cloud/Rclone.
+- `/leech <link>` - Download and upload to Telegram.
+- `/ytdl <link>` - Download from YouTube/Social Media.
+- `/uphoster <link>` - Upload to DDL servers.
 
-| Command | Description |
-|---------|-------------|
-| `/mirror <link>` | Download and upload to cloud |
-| `/leech <link>` | Download and upload to Telegram |
-| `/qb` / `/qbleech` | Use qBittorrent for torrent workflows |
-| `/jd` / `/jdleech` | Use JDownloader |
-| `/ytdl` / `/ytdlleech` | Download with yt-dlp |
-| `/clone <link>` | Clone supported cloud links/remotes |
-| `/status` | View active and queued tasks |
-| `/stats` | View bot, system, and component stats |
-| `/list <query>` | Search Google Drive |
-| `/count <link>` | Count Google Drive files and size |
-| `/usettings` | User-specific settings |
-| `/bsetting` | Owner configuration panel |
+### 🎬 Specialized Media Commands
+- `/merge <link> -e` - Extract archives and merge all videos inside into one.
+- `/compress <link>` - Compress video (Bot will ask for quality).
+- `/rmstream <link>` - Remove unwanted audio/subtitle tracks via inline buttons.
 
-### 🧩 Common Arguments
-
-| Argument | Meaning |
-|----------|---------|
-| `-n <name>` | Rename before upload |
-| `-s` | Select torrent/Mega files before downloading |
-| `-z [password]` | ZIP before upload |
-| `-e [password]` | Extract before upload |
-| `-zim` / `-zipimages` | ZIP only images into one archive |
-| `-mv` | Merge videos in a folder |
-| `-as` | Split audio tracks into separate videos |
-| `-up <destination>` | Override upload destination |
-| `-i <N>` | Process consecutive messages as a multi-task |
-| `-ud <name[,name]\|all>` | Select configured Telegram dump destinations |
-
-Examples:
-
-```text
-/mirror magnet:?xt=urn:btih:... -s -z
-/leech https://example.com/folder -zim
-/leech gdrive-folder-link -mv
-/leech video-link -as
-/mirror link -up remote:path -n CustomName
-```
+### 🧩 Arguments
+- `-n <new name>` - Rename file.
+- `-e` - Extract archives.
+- `-z` - Zip files.
+- `-mv` - Merge videos.
+- `-cp <quality>` - Compress to specific quality (e.g., `-cp 720p`).
+- `-rs` - Trigger RMStream selection.
 
 ---
 
-## 🧭 Deployment Guide
+## 🎬 Media Features
 
-### 🖥️ VPS Deployment
+### 📉 Compression
+Enable in `/usetting` to automatically compress all incoming tasks, or use `/compress` for individual files. Supports HEVC (x265) for high quality at low file sizes.
 
-#### Method 1: One-Click Deploy (Recommended)
-This script handles all system dependencies, Python environment, and repository setup.
-```bash
-wget https://raw.githubusercontent.com/irisXDR/NEO-WZML/master/deploy.sh
-chmod +x deploy.sh
-./deploy.sh
-```
+### ✂️ RMStream
+Tired of multi-audio files taking up space? Use RMStream to pick exactly which audio and subtitle tracks you want to keep. The bot provides easy-to-use inline buttons for selection.
 
-#### Method 2: Manual Setup
-1. **Update System:** `sudo apt update && sudo apt upgrade -y`
-2. **Install Dependencies:** `sudo apt install -y python3 python3-pip python3-venv ffmpeg aria2 qbittorrent git libmagic1`
-3. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
-4. **Create Venv:** `python3 -m venv venv && source venv/bin/activate`
-5. **Install Requirements:** `pip install -r requirements.txt`
-6. **Configure:** `cp sample_config.py config.py` (Edit with your values)
-7. **Start:** `python3 -m bot`
-
-### 🐳 Docker Deployment (Cross-Platform)
-1. **Install Docker & Docker Compose.**
-2. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
-3. **Configure:** `cp sample_config.py config.py` (Edit required variables)
-4. **Build & Run:** `docker compose up -d --build`
-5. **Monitor Logs:** `docker compose logs -f`
-
-### 🟣 Heroku Deployment
-NEO-WZML uses the **Heroku Container Stack**.
-
-1. **Install Heroku CLI** and login: `heroku login`
-2. **Create App:** `heroku create your-app-name`
-3. **Set Stack:** `heroku stack:set container`
-4. **Configure Vars:** Go to Heroku Dashboard > Settings > Reveal Config Vars. Add all required variables from `sample_config.py`.
-5. **Deploy:**
-   ```bash
-   git push heroku master
-   ```
-
-### ☁️ Other Platforms (Railway, Render, Koyeb)
-1. **Create Account** on the respective platform.
-2. **New Service:** Connect your GitHub fork of NEO-WZML.
-3. **Build Command:** `uv pip install -r requirements.txt` (if using uv) or `pip install -r requirements.txt`
-4. **Start Command:** `python3 -m bot`
-5. **Environment Variables:** Map all variables from `sample_config.py` to the platform's Environment Settings.
-
----
-
-## ⚙️ Key Deployment Notes
-- 🌐 **Web UI:** Port `880` serves the file selector. Set `BASE_URL` to your public URL.
-- 🔗 **Rclone Serve:** Uses port `8880` if enabled.
-- 🛡️ **VPN:** `docker-compose.yml` includes optional Gluetun support for secure torrenting.
-- 🍃 **Database:** MongoDB is mandatory for all deployments to store user settings and task states.
-
----
-
-## 🆚 What NEO-WZML Adds
-
-NEO-WZML is based on WZML-X and focuses on deployment reliability, modern selection flows, and practical operator controls.
-
-| Area | NEO-WZML |
-|------|----------|
-| Mega | Native MegaSDK 8.1.1 and web folder selection |
-| Selection | Torrent and Mega selection through the built-in web UI |
-| Limits | Universal task locks, per-user ceilings, queues, and cooldowns |
-| Media | Auto thumbnails, metadata, screenshots, sample videos, merge video, custom FFmpeg |
-| Archives | Extract, ZIP, password ZIP, image-only ZIP |
-| Uploads | Telegram, Drive, rclone, and multi-DDL host uploads |
-| UX | Save buttons, dump selection, filename formatting, safer group behavior |
-| Deployment | Docker bridge networking with optional VPN routing scaffold |
-
-Removed from this fork: NZB/SABnzbd, YouTube upload, IMDB, and broadcast modules.
-
----
-
-## 🔍 Troubleshooting
-
-### 💥 Bot exits at startup
-
-- Confirm `BOT_TOKEN`, `OWNER_ID`, `TELEGRAM_API`, `TELEGRAM_HASH`, and `DATABASE_URL`.
-- Check `log.txt` for the first stack trace.
-- If using Mongo Atlas, allow-list the server or container egress IP.
-
-### 🌐 File selector does not open
-
-- Set `BASE_URL` to a public URL reachable from your browser.
-- Publish port `880` or put it behind a reverse proxy.
-- If pincode validation is confusing during setup, temporarily disable `WEB_PINCODE`.
-
-### ☁️ Google Drive tasks fail
-
-- Confirm `token.pickle` or service-account JSONs are valid.
-- Make sure the upload destination exists and the auth principal has access.
-- Drive API quota errors are usually temporary; retry after the quota window resets.
-
-### 🧲 Torrents stall
-
-- Check tracker reachability from inside the container.
-- Use the qBittorrent web proxy on port `880` to inspect live state.
-- Configure Gluetun if your host or ISP blocks torrent traffic.
-
----
-
-## 🤝 Support
-
-- 📢 Telegram channel: [Chiheisen](https://t.me/Chiheisen)
-- 💬 Support group: [ChiheisenUnion](https://t.me/ChiheisenUnion)
-- 🐞 Bugs and feature requests: [GitHub Issues](https://github.com/irisXDR/NEO-WZML/issues)
-
-If you report a bug, include:
-
-- The command you ran.
-- The relevant log lines.
-- Whether the task was mirror, leech, clone, torrent, Mega, or GDrive.
-- Your deployment method.
-
----
-
-## 💰 Sponsors and Donations
-
-If NEO-WZML saves you time, consider supporting development:
-
-[🧸 Support the project — アイリス](https://telegram.me/irisXDR)
+### 🔗 Metadata
+Set your metadata value (e.g., `HTTPS://t.me/alonekingstarback`) in FF Media Settings. The bot will automatically tag all your media files with this value in titles and stream tags.
 
 ---
 
 ## 🙏 Credits
 
-| Role | Person |
-|------|--------|
-| Owner | [irisXDR](https://github.com/irisXDR) |
-| WZML-X developers | [SilentDemonSD](https://github.com/SilentDemonSD), [rjriajul](https://github.com/rjriajul), [CodeWithWeeb](https://github.com/weebzone), [Maverick](https://github.com/MajnuRangeela) |
-| Original project | [anasty17](https://github.com/anasty17) |
-| PyroBlack developers | [eyMarv](https://github.com/eyMarv), [Delivrance](https://github.com/delivrance) |
+- **Owner:** [Hemanth](HTTPS://t.me/alonekingstarback)
+- **Base Bot:** hemanth Ecosystem
+- **Inspiration:** Encoding-Bot, TG-AudioSelector
 
-> Some AI Tools have been used to create certain portions of this repository.
 ---
 
 ## 📄 License
@@ -327,6 +117,5 @@ If NEO-WZML saves you time, consider supporting development:
 [GNU Affero General Public License v3.0](LICENSE)
 
 <div align="center">
-  <em>Made with ❤️ by <a href="https://telegram.me/irisXDR">irisXDR</a></em><br/>
-  <em>Based on <a href="https://github.com/SilentDemonSD/WZML-X">WZML-X</a> · Powered by <a href="https://telegram.me/Chiheisen">Chiheisen</a></em>
+  <em>Made with ❤️ by <a href="HTTPS://t.me/alonekingstarback">Hemanth</a></em>
 </div>

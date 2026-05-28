@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (HTTPS://t.me/alonekingstarback)
 
 mirror = """<b>✦ MIRROR COMMAND</b>
 
@@ -315,19 +315,53 @@ join = """<b>✦ JOIN SPLIT FILES</b>: <code>-j</code>
 
 <b>Tip:</b> Usually combined with <code>-m</code> (same directory) to group split files."""
 
-merge_video = """<b>✦ MERGE VIDEOS</b>: <code>-mv</code>
+merge_video = """<b>✦ MERGE VIDEOS</b>: <code>/merge</code> or <code>-mv</code>
 
-<b>Purpose:</b> Merge all video files in a folder into a single .mkv file using ffmpeg concat (stream copy, no re-encode).
+<b>Purpose:</b> Merge multiple video files into a single .mkv file.
 
 <b>Usage:</b>
-<code>/cmd link -mv</code>
-<code>/cmd link -m folder -mv</code>
+• <code>/merge link</code> - Merge videos in the linked folder.
+• <code>/merge link -e</code> - Extract archives first, then merge all videos found.
+• <code>/cmd link -mv</code> - Use as an argument in other commands.
 
 <b>Examples:</b>
-<code>/leech link -mv</code>
-<code>/mirror link -mv</code>
+<code>/merge https://t.me/c/123/456 -e</code> (Extract and Merge)
+<code>/leech link -mv -n "MergedMovie"</code>
 
-<b>Note:</b> Runs after join but before extract. Original video files are removed after successful merge."""
+<b>Note:</b> Original files are removed after successful merge."""
+
+compress_video = """<b>✦ COMPRESS VIDEO</b>: <code>/compress</code> or <code>-cp</code>
+
+<b>Purpose:</b> Reduce video file size using HEVC (x265) encoding.
+
+<b>Usage:</b>
+• <code>/compress link</code> - Bot will ask for quality selection.
+• <code>/cmd link -cp 720p</code> - Compress to 720p directly.
+• Qualities: 144p, 240p, 360p, 480p, 720p, 1080p, 2160p, 4k.
+
+<b>Examples:</b>
+<code>/compress link</code>
+<code>/leech link -cp 480p</code>
+
+<b>Tip:</b> You can enable "Compress Video" in <code>/usetting</code> to auto-compress all your tasks."""
+
+rmstream = """<b>✦ RMSTREAM</b>: <code>/rmstream</code> or <code>-rs</code>
+
+<b>Purpose:</b> Remove unwanted audio tracks and subtitles from videos.
+
+<b>Usage:</b>
+• <code>/rmstream link</code> - Shows inline buttons to select tracks to KEEP.
+• <code>/cmd link -rs</code> - Use as an argument.
+
+<b>Interaction:</b>
+1. Bot downloads the file.
+2. Bot shows inline buttons for each audio/subtitle track.
+3. Select (✅) the ones you want to keep.
+4. Click "Done" to process.
+
+<b>Example:</b>
+<code>/rmstream link</code>
+"""
 
 tg_links = """<b>✦ TELEGRAM LINKS</b>
 
@@ -632,6 +666,8 @@ YT_HELP_DICT = {
     "FFmpeg-Cmds": ffmpeg_cmds,
     "Metadata": metadata,
     "Merge-Video": merge_video,
+    "Compress": compress_video,
+    "RMStream": rmstream,
 }
 
 MIRROR_HELP_DICT = {
@@ -758,7 +794,7 @@ def get_bot_commands():
     commands["Stats"] = "Bot, OS, Repo & System full Statistics"
     commands["Rss"] = "User RSS Management Settings"
     commands["CancelAll"] = "Cancel all Tasks on the Bot"
-    commands["Help"] = "Detailed help usage of NEO-WZML"
+    commands["Help"] = "Detailed help usage of hemanth"
     commands["BotSet"] = "[SUDO] Bot Management Settings"
     commands["Log"] = "[SUDO] Get Bot Logs for Internal Working"
     commands["Restart"] = "[SUDO] Reboot bot"
