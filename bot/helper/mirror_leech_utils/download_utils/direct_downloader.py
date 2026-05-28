@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from re import compile as re_compile
 from secrets import token_hex

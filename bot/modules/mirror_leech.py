@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from ast import literal_eval
 from base64 import b64encode
@@ -154,6 +154,8 @@ class Mirror(TaskListener):
             "-tl": "",
             "-ff": set(),
             "-mv": False,
+            "-cp": "",
+            "-rms": False,
             "-as": False,
         }
 
@@ -194,9 +196,12 @@ class Mirror(TaskListener):
         self.link = args["link"]
 
         cmd = input_list[0].split("@")[0].lower()
-        extract_from_cmd = "uz" in cmd or "unzip" in cmd
+        extract_from_cmd = "uz" in cmd or "unzip" in cmd or "unzip" in cmd
         compress_from_cmd = not extract_from_cmd and ("z" in cmd or "zip" in cmd)
-        
+        merge_from_cmd = "merge" in cmd
+        compress_video_from_cmd = "compress" in cmd
+        rm_stream_from_cmd = "rmstream" in cmd
+
         self.compress = args["-z"] or compress_from_cmd
         self.zip_images = (
             args["-zim"] or args["-zipimage"] or args["-zipimages"]
@@ -212,7 +217,11 @@ class Mirror(TaskListener):
         self.convert_audio = args["-ca"]
         self.convert_video = args["-cv"]
 
-        self.merge_video = args["-mv"]
+        self.merge_video = args["-mv"] or merge_from_cmd
+        self.compress_video = args["-cp"] or compress_video_from_cmd
+        self.is_compress_cmd = compress_video_from_cmd
+        self.rm_stream = args["-rms"] or rm_stream_from_cmd
+        self.is_rmstream_cmd = rm_stream_from_cmd
         self.audio_split = args["-as"]
 
         self.hybrid_leech = args["-hl"]
@@ -222,15 +231,8 @@ class Mirror(TaskListener):
         self.folder_name = f"/{args['-m']}".rstrip("/") if len(args["-m"]) > 0 else ""
         self.bot_trans = args["-bt"]
         self.user_trans = args["-ut"]
-        self.metadata_dict = self.default_metadata_dict.copy()
-        self.audio_metadata_dict = self.audio_metadata_dict.copy()
-        self.video_metadata_dict = self.video_metadata_dict.copy()
-        self.subtitle_metadata_dict = self.subtitle_metadata_dict.copy()
         if args["-meta"]:
-            meta = self.metadata_processor.parse_string(args["-meta"])
-            self.metadata_dict = self.metadata_processor.merge_dicts(
-                self.metadata_dict, meta
-            )
+            self.metadata_dict = args["-meta"]
 
         headers = args["-h"]
         is_bulk = args["-b"]
@@ -575,3 +577,27 @@ async def qb_leech(client, message):
 
 async def jd_leech(client, message):
     bot_loop.create_task(Mirror(client, message, is_leech=True, is_jd=True).new_event())
+
+
+async def merge(client, message):
+    bot_loop.create_task(Mirror(client, message).new_event())
+
+
+async def merge_leech(client, message):
+    bot_loop.create_task(Mirror(client, message, is_leech=True).new_event())
+
+
+async def compress(client, message):
+    bot_loop.create_task(Mirror(client, message).new_event())
+
+
+async def compress_leech(client, message):
+    bot_loop.create_task(Mirror(client, message, is_leech=True).new_event())
+
+
+async def rmstream(client, message):
+    bot_loop.create_task(Mirror(client, message).new_event())
+
+
+async def rmstream_leech(client, message):
+    bot_loop.create_task(Mirror(client, message, is_leech=True).new_event())

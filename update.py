@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from sys import exit
 from importlib import import_module
@@ -118,7 +118,7 @@ if UPSTREAM_REPO:
     update = srun(
         [
             f"git init -q \
-                     && git config --global user.email 89005882+irisXDR@users.noreply.github.com \
+                     && git config --global user.email 89005882+hemanth@users.noreply.github.com \
                      && git config --global user.name アイリス \
                      && git add . \
                      && git commit -sm update -q \

@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from os.path import basename, splitext
 from re import compile as re_compile
@@ -164,6 +164,10 @@ class MetadataProcessor:
             ),
             "global": {},
         }
+
+    async def process_single(self, metadata_str, file_path):
+        await self.extract_file_vars(file_path)
+        return metadata_str.format(**self.vars)
 
     async def process(self, metadata_dict, file_path):
         await self.extract_file_vars(file_path)

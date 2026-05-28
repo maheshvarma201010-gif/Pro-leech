@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 """Dynamic theme loading for BotTheme."""
 from os import listdir

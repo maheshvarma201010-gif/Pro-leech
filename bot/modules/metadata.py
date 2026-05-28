@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from asyncio import create_subprocess_exec
 from asyncio.subprocess import PIPE
@@ -26,18 +26,8 @@ async def apply_metadata_title(
     dl_path,
     gid,
     metadata_dict,
-    audio_metadata_dict=None,
-    video_metadata_dict=None,
-    subtitle_metadata_dict=None,
 ):
-    if not any(
-        [
-            metadata_dict,
-            audio_metadata_dict,
-            video_metadata_dict,
-            subtitle_metadata_dict,
-        ]
-    ):
+    if not metadata_dict:
         return dl_path
 
     LOGGER.info(f"Applying metadata to {self.name}")
@@ -69,16 +59,10 @@ async def apply_metadata_title(
                 break
             self.subname = ospath.basename(file_path)
             self.subsize = await get_path_size(file_path)
-            meta = await self.metadata_processor.process_all(
-                video_metadata_dict or {},
-                audio_metadata_dict or {},
-                subtitle_metadata_dict or {},
-                file_path,
-            )
-            if metadata_dict:
-                meta["global"].update(
-                    await self.metadata_processor.process(metadata_dict, file_path)
-                )
+            if isinstance(metadata_dict, str):
+                metadata_val = await self.metadata_processor.process_single(metadata_dict, file_path)
+            else:
+                metadata_val = metadata_dict # Should be str from users_settings
             ext = ospath.splitext(file_path)[1]
             temp_out = f"{ospath.splitext(file_path)[0]}.meta_temp{ext}"
             streams = await get_streams(file_path)
@@ -103,49 +87,15 @@ async def apply_metadata_title(
                 maps += ["-map", f"0:{idx}"]
                 if typ == "video":
                     maps += [f"-c:v:{v}", "copy"]
-                    if "tags" in stream and "language" in stream["tags"]:
-                        meta_maps += [
-                            f"-metadata:s:v:{v}",
-                            f"language={stream['tags']['language']}",
-                        ]
-                    for k, v_ in meta["video"].items():
-                        meta_maps += [f"-metadata:s:v:{v}", f"{k}={v_}"]
+                    meta_maps += [f"-metadata:s:v:{v}", f"title={metadata_val}"]
                     v += 1
                 elif typ == "audio":
                     maps += [f"-c:a:{a}", "copy"]
-                    if "tags" in stream and "language" in stream["tags"]:
-                        meta_maps += [
-                            f"-metadata:s:a:{a}",
-                            f"language={stream['tags']['language']}",
-                        ]
-                    audio_meta = next(
-                        (
-                            m["metadata"]
-                            for m in meta["audio_streams"]
-                            if m["index"] == idx
-                        ),
-                        {},
-                    )
-                    for k, v_ in audio_meta.items():
-                        meta_maps += [f"-metadata:s:a:{a}", f"{k}={v_}"]
+                    meta_maps += [f"-metadata:s:a:{a}", f"title={metadata_val}"]
                     a += 1
                 elif typ == "subtitle":
                     maps += [f"-c:s:{s}", "copy"]
-                    if "tags" in stream and "language" in stream["tags"]:
-                        meta_maps += [
-                            f"-metadata:s:s:{s}",
-                            f"language={stream['tags']['language']}",
-                        ]
-                    sub_meta = next(
-                        (
-                            m["metadata"]
-                            for m in meta["subtitle_streams"]
-                            if m["index"] == idx
-                        ),
-                        {},
-                    )
-                    for k, v_ in sub_meta.items():
-                        meta_maps += [f"-metadata:s:s:{s}", f"{k}={v_}"]
+                    meta_maps += [f"-metadata:s:s:{s}", f"title={metadata_val}"]
                     s += 1
                 else:
                     maps += [f"-c:{idx}", "copy"]
@@ -154,8 +104,7 @@ async def apply_metadata_title(
             met_cmd += ["-map_metadata", "-1"]
             for item in meta_maps:
                 met_cmd.append(item)
-            for k, v_ in meta["global"].items():
-                met_cmd += ["-metadata", f"{k}={v_}"]
+            met_cmd += ["-metadata", f"title={metadata_val}"]
             met_cmd += ["-threads", str(max(1, (os.cpu_count() or 2) // 2)), temp_out]
 
             ffmpeg.clear()

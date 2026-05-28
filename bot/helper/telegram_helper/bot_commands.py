@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from bot.core.config_manager import Config
 
@@ -17,6 +17,12 @@ class BotCommands:
         "QbLeech": ["qbleech", "ql"],
         "JdLeech": ["jdleech", "jl"],
         "YtdlLeech": ["ytdlleech", "yl"],
+        "Merge": ["merge", "mrg"],
+        "MergeLeech": ["mergeleech", "mrgl"],
+        "Compress": ["compress", "cp"],
+        "CompressLeech": ["compressleech", "cpl"],
+        "RmStream": ["rmstream", "rms"],
+        "RmStreamLeech": ["rmstreamleech", "rmsl"],
         "Clone": ["clone", "cl"],
         "Count": "count",
         "Delete": "del",

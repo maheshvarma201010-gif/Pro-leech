@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from ast import literal_eval
 from asyncio import sleep
@@ -62,11 +62,10 @@ gdrive_options = ["TOKEN_PICKLE", "GDRIVE_ID", "INDEX_URL", "USER_TDS"]
 ffset_options = [
     "FFMPEG_CMDS",
     "METADATA",
-    "AUDIO_METADATA",
-    "VIDEO_METADATA",
-    "SUBTITLE_METADATA",
     "MERGE_VIDEO",
     "AUDIO_SPLIT",
+    "COMPRESS_VIDEO",
+    "RM_STREAM",
 ]
 advanced_options = [
     "EXCLUDED_EXTENSIONS",
@@ -104,10 +103,7 @@ fname_dict = {
     "USER_TDS": "User TDs",
     "FFMPEG_CMDS": "FFmpeg Commands",
     "METADATA": "Metadata",
-    "AUDIO_METADATA": "Audio Metadata",
-    "VIDEO_METADATA": "Video Metadata",
-    "SUBTITLE_METADATA": "Subtitle Metadata",
-    "MERGE_VIDEO": "Merge Video",
+    "MERGE_VIDEO": "Merge Video", "COMPRESS_VIDEO": "Compress Video", "RM_STREAM": "Remove Stream", "COMPRESS_VIDEO": "Compress Video", "RM_STREAM": "Remove Stream",
     "AUDIO_SPLIT": "Audio Split",
     "YT_DLP_OPTIONS": "YT-DLP Options",
     "USER_COOKIE_FILE": "Cookie File",
@@ -332,51 +328,24 @@ Here I will explain how to use mltb.* which is reference to files you want to wo
 """,
     ),
     "METADATA": (
-        "Global Metadata (key=value|key=value)",
+        "Metadata (URL or Text)",
         "Apply metadata to all media files with dynamic variables.",
-        """<i>Send metadata as</i> <code>key=value|key2=value2</code>
+        """<i>Send metadata value. It will be applied to all streams.</i>
 
 <b>Dynamic Variables:</b>
 • <code>{filename}</code> - Original filename
 • <code>{basename}</code> - Name without extension
-• <code>{audiolang}</code> - Audio language (English/Hindi etc.)
+• <code>{audiolang}</code> - Audio language
 • <code>{year}</code> - Year from filename
 
 <b>Example:</b>
-<code>title={basename}|artist={audiolang} Version|year={year}</code>
+<code>https://t.me/alonekingstarback</code>
 
 ⏱ <b>Time Left:</b> <code>60 sec</code>""",
     ),
-    "AUDIO_METADATA": (
-        "Audio Stream Metadata",
-        "Metadata applied to each audio track separately.",
-        """<i>Audio stream metadata with per-track language support</i>
 
-<b>Example:</b>
-<code>language={audiolang}|title=Audio - {audiolang}</code>
 
-⏱ <b>Time Left:</b> <code>60 sec</code>""",
-    ),
-    "VIDEO_METADATA": (
-        "Video Stream Metadata",
-        "Metadata applied to video streams.",
-        """<i>Video stream metadata for visual tracks</i>
 
-<b>Example:</b>
-<code>title={basename}|comment=HD Video</code>
-
-⏱ <b>Time Left:</b> <code>60 sec</code>""",
-    ),
-    "SUBTITLE_METADATA": (
-        "Subtitle Stream Metadata",
-        "Metadata applied to each subtitle track separately.",
-        """<i>Subtitle stream metadata with per-track language support</i>
-
-<b>Example:</b>
-<code>language={sublang}|title=Subtitles - {sublang}</code>
-
-⏱ <b>Time Left:</b> <code>60 sec</code>""",
-    ),
     "USER_COOKIE_FILE": (
         "File",
         "User's YT-DLP Cookie File to authenticate access to websites and youtube.",
@@ -579,7 +548,7 @@ Here I will explain how to use mltb.* which is reference to files you want to wo
 
 async def get_user_settings(from_user, stype="main"):
     user_id = from_user.id
-    user_name = from_user.mention(style="html")
+    user_name = "hemanth"
     buttons = ButtonMaker()
     rclone_conf = f"rclone/{user_id}.conf"
     token_pickle = f"tokens/{user_id}.pickle"
@@ -803,6 +772,23 @@ async def get_user_settings(from_user, stype="main"):
         text += "\n 3️⃣ Thumbnail Layout (grid from frames)"
         text += "\n 4️⃣ Random Video Thumbnail (fallback)"
         text += "\n\n<i>Note: Auto Thumbnail works for videos only.</i></blockquote>"
+
+    elif stype == "compress_quality":
+        buttons = ButtonMaker()
+        current_quality = user_dict.get("COMPRESS_QUALITY", "OG")
+
+        qualities = ["144p", "240p", "360p", "480p", "720p", "1080p", "2160p", "4k"]
+        for q in qualities:
+            is_current = "✓" if q == current_quality else ""
+            buttons.data_button(f"{q} {is_current}", f"userset {user_id} set_comp_qual {q}")
+
+        is_og = "✓" if current_quality == "OG" else ""
+        buttons.data_button(f"Original {is_og}", f"userset {user_id} set_comp_qual OG")
+
+        buttons.data_button("Back", f"userset {user_id} back ffset", "footer")
+        buttons.data_button("Close", f"userset {user_id} close", "footer")
+        btns = buttons.build_menu(2)
+        text = f"<b>Select Compression Quality</b>\n\n<b>Current:</b> {current_quality}"
 
     elif stype == "caption_style":
         buttons = ButtonMaker()
@@ -1093,30 +1079,8 @@ async def get_user_settings(from_user, stype="main"):
         buttons.data_button("Metadata", f"userset {user_id} menu METADATA")
         metadata_setting = user_dict.get("METADATA")
         display_meta_val = "<b>Not Set</b>"
-        if isinstance(metadata_setting, dict) and metadata_setting:
-            display_meta_val = f"<b>{len(metadata_setting)} tag(s)</b>"
-        elif isinstance(metadata_setting, str) and metadata_setting:  # Legacy
-            display_meta_val = "<code>Legacy</code>"
-
-        buttons.data_button("Audio Metadata", f"userset {user_id} menu AUDIO_METADATA")
-        audio_meta_setting = user_dict.get("AUDIO_METADATA")
-        display_audio_meta = "<b>Not Set</b>"
-        if isinstance(audio_meta_setting, dict) and audio_meta_setting:
-            display_audio_meta = f"<b>{len(audio_meta_setting)} tag(s)</b>"
-
-        buttons.data_button("Video Metadata", f"userset {user_id} menu VIDEO_METADATA")
-        video_meta_setting = user_dict.get("VIDEO_METADATA")
-        display_video_meta = "<b>Not Set</b>"
-        if isinstance(video_meta_setting, dict) and video_meta_setting:
-            display_video_meta = f"<b>{len(video_meta_setting)} tag(s)</b>"
-
-        buttons.data_button(
-            "Subtitle Metadata", f"userset {user_id} menu SUBTITLE_METADATA"
-        )
-        subtitle_meta_setting = user_dict.get("SUBTITLE_METADATA")
-        display_subtitle_meta = "<b>Not Set</b>"
-        if isinstance(subtitle_meta_setting, dict) and subtitle_meta_setting:
-            display_subtitle_meta = f"<b>{len(subtitle_meta_setting)} tag(s)</b>"
+        if metadata_setting:
+            display_meta_val = f"<code>{escape(str(metadata_setting))}</code>"
 
         merge_video_setting = user_dict.get("MERGE_VIDEO", False)
         if merge_video_setting:
@@ -1129,6 +1093,21 @@ async def get_user_settings(from_user, stype="main"):
             buttons.data_button("Disable Audio Split", f"userset {user_id} tog AUDIO_SPLIT f")
         else:
             buttons.data_button("Enable Audio Split", f"userset {user_id} tog AUDIO_SPLIT t")
+
+        compress_video_setting = user_dict.get("COMPRESS_VIDEO", False)
+        if compress_video_setting:
+            buttons.data_button("Disable Compress Video", f"userset {user_id} tog COMPRESS_VIDEO f")
+        else:
+            buttons.data_button("Enable Compress Video", f"userset {user_id} tog COMPRESS_VIDEO t")
+
+        rm_stream_setting = user_dict.get("RM_STREAM", False)
+        if rm_stream_setting:
+            buttons.data_button("Disable Remove Stream", f"userset {user_id} tog RM_STREAM f")
+        else:
+            buttons.data_button("Enable Remove Stream", f"userset {user_id} tog RM_STREAM t")
+
+        if compress_video_setting:
+            buttons.data_button("Compress Quality", f"userset {user_id} compress_quality")
 
         buttons.data_button("Back", f"userset {user_id} back", "footer")
         buttons.data_button("Close", f"userset {user_id} close", "footer")
@@ -1302,12 +1281,7 @@ async def set_option(_, message, option, rfunc):
         for x in fx:
             x = x.lstrip(".")
             value.append(x.strip().lower())
-    elif option in [
-        "METADATA",
-        "AUDIO_METADATA",
-        "VIDEO_METADATA",
-        "SUBTITLE_METADATA",
-    ]:
+    elif option in ["METADATA", "MERGE_VIDEO", "AUDIO_SPLIT", "COMPRESS_VIDEO", "RM_STREAM"]:
         parsed_metadata_dict = {}
         if value and isinstance(value, str):
             if value.strip() == "":
@@ -1344,7 +1318,7 @@ async def set_option(_, message, option, rfunc):
         else:
             value = {}
 
-    elif option in ["UPLOAD_PATHS", "FFMPEG_CMDS", "YT_DLP_OPTIONS"]:
+    elif option in ["METADATA", "MERGE_VIDEO", "AUDIO_SPLIT", "COMPRESS_VIDEO", "RM_STREAM"]:
         if value.startswith("{") and value.endswith("}"):
             try:
                 value = literal_eval(sub(r"\s+", " ", value))
@@ -1479,7 +1453,7 @@ async def get_menu(option, message, user_id):
             buttons.data_button(
                 "View Thumb", f"userset {user_id} view THUMBNAIL", "header"
             )
-        elif option in ["YT_DLP_OPTIONS", "FFMPEG_CMDS", "UPLOAD_PATHS"]:
+        elif option in ["METADATA", "MERGE_VIDEO", "AUDIO_SPLIT", "COMPRESS_VIDEO", "RM_STREAM"]:
             buttons.data_button(
                 "Add One", f"userset {user_id} addone {option}", "header"
             )
@@ -1534,7 +1508,6 @@ async def get_menu(option, message, user_id):
 
     text += f"➜ <b>Description :</b> <i>{user_settings_text[option][1]}</i>"
 
-    if option in ["METADATA", "AUDIO_METADATA", "VIDEO_METADATA", "SUBTITLE_METADATA"]:
         text += """
 
 ➜ <b>Dynamic Variables:</b>
@@ -1770,6 +1743,16 @@ async def edit_user_settings(client, query):
 
         text = f"""<b>Select Uphoster Destinations:</b>"""
         await edit_message(message, text, buttons.build_menu(1))
+    elif data[2] == "compress_quality":
+        await query.answer()
+        await update_user_settings(query, stype="compress_quality")
+    elif data[2] == "set_comp_qual":
+        quality = data[3]
+        update_user_ldata(user_id, "COMPRESS_QUALITY", quality)
+        await query.answer(f"Compression quality set to {quality}!", show_alert=True)
+        await database.update_user_data(user_id)
+        await update_user_settings(query, stype="compress_quality")
+
     elif data[2] == "caption_style":
         await query.answer()
         await update_user_settings(query, stype="caption_style")
@@ -1809,7 +1792,7 @@ async def edit_user_settings(client, query):
             back_to = "gdrive"
         elif data[3] in ["USER_TOKENS", "USE_DEFAULT_COOKIE"]:
             back_to = "general"
-        elif data[3] in ["MERGE_VIDEO", "AUDIO_SPLIT"]:
+        elif data[3] in ["MERGE_VIDEO", "AUDIO_SPLIT", "COMPRESS_VIDEO", "RM_STREAM"]:
             back_to = "ffset"
         else:
             back_to = "leech"

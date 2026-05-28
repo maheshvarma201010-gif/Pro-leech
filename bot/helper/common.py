@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 import re
 from asyncio import gather, sleep
@@ -90,18 +90,7 @@ class TaskConfig:
         self.user_id = self.user.id
         self.user_dict = user_data.get(self.user_id, {})
         self.metadata_processor = MetadataProcessor()
-        for k in ("METADATA", "AUDIO_METADATA", "VIDEO_METADATA", "SUBTITLE_METADATA"):
-            v = self.user_dict.get(k, {})
-            if k == "METADATA":
-                k = "default_metadata"
-            if isinstance(v, dict):
-                setattr(self, f"{k.lower()}_dict", v)
-            elif isinstance(v, str):
-                setattr(
-                    self, f"{k.lower()}_dict", self.metadata_processor.parse_string(v)
-                )
-            else:
-                setattr(self, f"{k.lower()}_dict", {})
+        self.metadata_dict = self.user_dict.get("METADATA", "")
         self.dir = f"{DOWNLOAD_DIR}{self.mid}"
         self.up_dir = ""
         self.link = ""
@@ -146,6 +135,10 @@ class TaskConfig:
         self.seed = False
         self.join = False
         self.merge_video = False
+        self.compress_video = False
+        self.is_compress_cmd = False
+        self.rm_stream = False
+        self.is_rmstream_cmd = False
         self.audio_split = False
         self.private_link = False
         self.stop_duplicate = False
@@ -343,6 +336,12 @@ class TaskConfig:
 
         if not self.merge_video:
             self.merge_video = self.user_dict.get("MERGE_VIDEO", False)
+
+        if not self.compress_video:
+            self.compress_video = self.user_dict.get("COMPRESS_VIDEO", False)
+
+        if not self.rm_stream:
+            self.rm_stream = self.user_dict.get("RM_STREAM", False)
 
         if not self.audio_split:
             self.audio_split = self.user_dict.get("AUDIO_SPLIT", False)
@@ -1134,6 +1133,30 @@ class TaskConfig:
                 return res[0]
             return ospath.dirname(res[0])
         return dl_path
+
+    async def proceed_compress_video(self, dl_path, gid):
+        from bot.helper.ext_utils.compress_utils import CompressVideo
+        quality = self.compress_video
+        if quality is True:
+            if self.is_compress_cmd:
+                quality = None
+            else:
+                quality = self.user_dict.get("COMPRESS_QUALITY", "OG")
+
+        merger = CompressVideo(self)
+        async with cpu_eater_lock:
+            self.progress = True
+            LOGGER.info(f"Compressing videos: {self.name} with quality {quality}")
+            return await merger.compress(dl_path, gid, quality)
+
+    async def proceed_rm_stream(self, dl_path, gid):
+        from bot.helper.ext_utils.rmstream_utils import RmStream
+
+        merger = RmStream(self)
+        async with cpu_eater_lock:
+            self.progress = True
+            LOGGER.info(f"Removing streams from videos: {self.name}")
+            return await merger.rmstream(dl_path, gid)
 
     async def proceed_merge(self, dl_path, gid):
         from bot.helper.ext_utils.merge_utils import MergeVideos
