@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 from .const import (
     EXCEPTION_API_COMMAND_NOT_FOUND,

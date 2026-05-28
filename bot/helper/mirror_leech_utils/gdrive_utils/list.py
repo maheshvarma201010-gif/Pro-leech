@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 from aiofiles.os import path as aiopath
 from asyncio import wait_for, Event, gather

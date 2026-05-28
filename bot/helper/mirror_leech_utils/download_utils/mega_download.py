@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 import os
 import random
@@ -342,7 +342,7 @@ async def add_mega_download(listener, path):
         mega_main = os.path.join(mega_base, "main")
         await makedirs(mega_main, exist_ok=True)
         app_key = ""
-        ua = "NEO-WZML"
+        ua = "hemanth"
         workers = 4
 
         async_api = AsyncMega()

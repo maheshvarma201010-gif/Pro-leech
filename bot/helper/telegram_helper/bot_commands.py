@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 from bot.core.config_manager import Config
 
@@ -50,6 +50,9 @@ class BotCommands:
         "SpeedTest": ["speedtest", "stest"],
         "Plugins": "plugins",
         "GDClean": ["gdclean", "gc"],
+        "Merge": ["merge", "mg"],
+        "Compress": ["compress", "cp"],
+        "RMStream": ["rmstream", "rs"],
     }
 
     @classmethod

@@ -1,5 +1,6 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
+import asyncio
 from ast import literal_eval
 from base64 import b64encode
 from html import escape as html_escape
@@ -56,6 +57,10 @@ from bot.helper.telegram_helper.message_utils import (
     open_dump_btns,
     send_message,
 )
+from bot.helper.telegram_helper.bot_commands import BotCommands
+from pyrogram.handlers import MessageHandler
+from pyrogram import filters
+from bot import bot, auth_chats, sudo_users
 
 
 class Mirror(TaskListener):
@@ -91,6 +96,8 @@ class Mirror(TaskListener):
 
     async def new_event(self):
         raw_text = self.message.text or self.message.caption or ""
+        if self.options:
+            raw_text += f" {self.options}"
         if not raw_text.strip():
             await send_message(
                 self.message, COMMAND_USAGE["mirror"][0], COMMAND_USAGE["mirror"][1]
@@ -155,6 +162,8 @@ class Mirror(TaskListener):
             "-ff": set(),
             "-mv": False,
             "-as": False,
+            "-cp": "",
+            "-rs": False,
         }
 
         arg_parser(input_list[1:], args)
@@ -196,7 +205,10 @@ class Mirror(TaskListener):
         cmd = input_list[0].split("@")[0].lower()
         extract_from_cmd = "uz" in cmd or "unzip" in cmd
         compress_from_cmd = not extract_from_cmd and ("z" in cmd or "zip" in cmd)
-        
+        merge_from_cmd = "merge" in cmd or cmd == "mg"
+        compress_video_from_cmd = "compress" in cmd or cmd == "cp"
+        rmstream_from_cmd = "rmstream" in cmd or cmd == "rs"
+
         self.compress = args["-z"] or compress_from_cmd
         self.zip_images = (
             args["-zim"] or args["-zipimage"] or args["-zipimages"]
@@ -212,7 +224,10 @@ class Mirror(TaskListener):
         self.convert_audio = args["-ca"]
         self.convert_video = args["-cv"]
 
-        self.merge_video = args["-mv"]
+        self.merge_video = args["-mv"] or merge_from_cmd
+        self.compress_video = bool(args["-cp"]) or compress_video_from_cmd
+        self.compress_quality = args["-cp"]
+        self.rmstream = args["-rs"] or rmstream_from_cmd
         self.audio_split = args["-as"]
 
         self.hybrid_leech = args["-hl"]
@@ -575,3 +590,75 @@ async def qb_leech(client, message):
 
 async def jd_leech(client, message):
     bot_loop.create_task(Mirror(client, message, is_leech=True, is_jd=True).new_event())
+
+
+async def merge_cmd(client, message):
+    bot_loop.create_task(Mirror(client, message, is_leech=True, options="-mv").new_event())
+
+
+bot.add_handler(
+    MessageHandler(
+        merge_cmd,
+        filters=filters.command(BotCommands.MergeCommand) & filters.chat(auth_chats) | (filters.command(BotCommands.MergeCommand) & filters.user(sudo_users)),
+    )
+)
+
+
+async def compress_cmd(client, message):
+    from bot.helper.telegram_helper.button_build import ButtonMaker
+    from pyrogram.handlers import CallbackQueryHandler
+    from bot import user_data
+
+    user_id = message.from_user.id
+    msg = await send_message(message, "Select Compression Quality:")
+
+    event = asyncio.Event()
+    selected_quality = [None]
+
+    def _get_kb():
+        buttons = ButtonMaker()
+        qualities = ["144p", "240p", "360p", "480p", "720p", "1080p", "2160p", "4k"]
+        for q in qualities:
+            buttons.data_button(q, f"cp_q {user_id} {q}")
+        return buttons.build_menu(2)
+
+    async def _cp_callback(_, query):
+        data = query.data.split()
+        if int(data[1]) != user_id: return
+        selected_quality[0] = data[2]
+        event.set()
+        await query.answer()
+
+    await edit_message(msg, "Select Compression Quality:", _get_kb())
+    handler = TgClient.bot.add_handler(CallbackQueryHandler(_cp_callback, filters=filters.regex(f"^cp_q {user_id}")), group=-1)
+
+    try:
+        await asyncio.wait_for(event.wait(), timeout=60)
+    except:
+        pass
+    finally:
+        TgClient.bot.remove_handler(*handler)
+        await delete_message(msg)
+
+    if selected_quality[0]:
+        bot_loop.create_task(Mirror(client, message, is_leech=True, options=f"-cp {selected_quality[0]}").new_event())
+
+
+bot.add_handler(
+    MessageHandler(
+        compress_cmd,
+        filters=filters.command(BotCommands.CompressCommand) & filters.chat(auth_chats) | (filters.command(BotCommands.CompressCommand) & filters.user(sudo_users)),
+    )
+)
+
+
+async def rmstream_cmd(client, message):
+    bot_loop.create_task(Mirror(client, message, is_leech=True, options="-rs").new_event())
+
+
+bot.add_handler(
+    MessageHandler(
+        rmstream_cmd,
+        filters=filters.command(BotCommands.RMStreamCommand) & filters.chat(auth_chats) | (filters.command(BotCommands.RMStreamCommand) & filters.user(sudo_users)),
+    )
+)

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# NEO-WZML One-Click VPS Deploy Script
-# Author: irisXDR
+# hemanth One-Click VPS Deploy Script
+# Author: alonekingstarback
 
-echo "🚀 Starting NEO-WZML Deployment..."
+echo "🚀 Starting hemanth Deployment..."
 
 # 1. Update and Install Dependencies
 echo "📦 Installing system dependencies..."
@@ -12,9 +12,9 @@ sudo apt-get install -y python3 python3-pip python3-venv ffmpeg aria2 qbittorren
 
 # 2. Clone Repository (if not already in it)
 if [ ! -f "requirements.txt" ]; then
-    echo "git clone https://github.com/irisXDR/NEO-WZML.git"
-    git clone https://github.com/irisXDR/NEO-WZML.git
-    cd NEO-WZML
+    echo "git clone HTTPS://t.me/alonekingstarback.git"
+    git clone HTTPS://t.me/alonekingstarback.git
+    cd hemanth
 fi
 
 # 3. Setup Virtual Environment

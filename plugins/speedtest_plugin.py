@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth (github.com/alonekingstarback/hemanth)
 
 from speedtest import Speedtest, ConfigRetrievalError
 
@@ -22,7 +22,7 @@ class SpeedtestPlugin(PluginBase):
     PLUGIN_INFO = PluginInfo(
         name="speedtest_plugin",
         version="1.0.0",
-        author="irisXDR",
+        author="alonekingstarback",
         description="Speedtest plugin for testing internet speed",
         enabled=True,
         handlers=[],
