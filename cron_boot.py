@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from time import sleep
 from requests import get as rget

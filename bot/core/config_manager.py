@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from importlib import import_module
 from os import getenv
@@ -42,9 +42,9 @@ class Config:
     PROTECTED_API = ""
     BUZZHEAVIER_API = ""
     GDRIVE_ID = ""
-    GD_DESP = "Uploaded with NEO-WZML"
-    AUTHOR_NAME = "irisXDR"
-    AUTHOR_URL = "https://github.com/irisXDR"
+    GD_DESP = "Uploaded with hemanth-WZML"
+    AUTHOR_NAME = mention(style="html")
+    AUTHOR_URL = "https://github.com/hemanth"
     INSTADL_API = ""
     INCOMPLETE_TASK_NOTIFIER = False
     INDEX_URL = ""

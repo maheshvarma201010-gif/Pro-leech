@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 mirror = """<b>✦ MIRROR COMMAND</b>
 
@@ -320,14 +320,47 @@ merge_video = """<b>✦ MERGE VIDEOS</b>: <code>-mv</code>
 <b>Purpose:</b> Merge all video files in a folder into a single .mkv file using ffmpeg concat (stream copy, no re-encode).
 
 <b>Usage:</b>
-<code>/cmd link -mv</code>
-<code>/cmd link -m folder -mv</code>
+• <code>/merge link</code> - Mirror and merge automatically
+• <code>/merge link -e</code> - Extract archives then merge contents
+• <code>/cmd link -mv</code> - Use flag with standard commands
 
-<b>Examples:</b>
-<code>/leech link -mv</code>
-<code>/mirror link -mv</code>
+<b>Demo/Example:</b>
+1. Send <code>/merge link1 link2</code>
+2. Bot downloads both, puts in a folder, and merges into <code>merged_video.mkv</code>
 
-<b>Note:</b> Runs after join but before extract. Original video files are removed after successful merge."""
+<b>Note:</b> Original video files are removed after successful merge."""
+
+compress_video = """<b>✦ COMPRESS VIDEO</b>: <code>-cp</code>
+
+<b>Purpose:</b> Transcode videos to lower quality/size using x265 codec.
+
+<b>Usage:</b>
+• <code>/compress link</code> - Bot asks for quality via buttons
+• <code>/cmd link -cp 720p</code> - Transcode to 720p directly
+• Qualities: 144p, 240p, 360p, 480p, 720p, 1080p, 2160p, 4k
+
+<b>Demo/Example:</b>
+1. Send <code>/compress link</code>
+2. Select <code>480p</code> from the menu
+3. Bot downloads and encodes the video to 480p x265
+
+<b>Note:</b> High quality (1080p+) takes significant CPU time."""
+
+rmstream = """<b>✦ REMOVE STREAM</b>: <code>-rms</code>
+
+<b>Purpose:</b> Remove unwanted audio tracks or subtitles from video files.
+
+<b>Usage:</b>
+• <code>/rmstream link</code> - Interactive selection UI
+• <code>/cmd link -rms</code> - Show stream selection menu
+
+<b>Demo/Example:</b>
+1. Send <code>/rmstream link</code>
+2. Bot shows list of all Audio/Subtitles
+3. Select tracks to REMOVE (marked with ☑)
+4. Click <b>Done</b> to process
+
+<b>Note:</b> Re-muxing is fast as it doesn't re-encode video."""
 
 tg_links = """<b>✦ TELEGRAM LINKS</b>
 
@@ -632,6 +665,8 @@ YT_HELP_DICT = {
     "FFmpeg-Cmds": ffmpeg_cmds,
     "Metadata": metadata,
     "Merge-Video": merge_video,
+    "Compress": compress_video,
+    "RmStream": rmstream,
 }
 
 MIRROR_HELP_DICT = {
@@ -758,7 +793,7 @@ def get_bot_commands():
     commands["Stats"] = "Bot, OS, Repo & System full Statistics"
     commands["Rss"] = "User RSS Management Settings"
     commands["CancelAll"] = "Cancel all Tasks on the Bot"
-    commands["Help"] = "Detailed help usage of NEO-WZML"
+    commands["Help"] = "Detailed help usage of hemanth-WZML"
     commands["BotSet"] = "[SUDO] Bot Management Settings"
     commands["Log"] = "[SUDO] Get Bot Logs for Internal Working"
     commands["Restart"] = "[SUDO] Reboot bot"

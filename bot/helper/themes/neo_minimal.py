@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 
 class NeoStyle:
 
     ST_BN1_NAME = "GitHub"
-    ST_BN1_URL = "https://github.com/irisXDR/NEO-WZML"
+    ST_BN1_URL = "https://github.com/hemanth/hemanth-WZML"
     ST_BN2_NAME = "Channel"
-    ST_BN2_URL = "https://t.me/Chiheisen"
+    ST_BN2_URL = "https://t.me/alonekingstarback"
 
     ST_MSG = """<i>This bot can mirror all your links|files|torrents to Google Drive or any rclone cloud or to telegram or to ddl servers.</i>
 <b>Type {help_command} to get a list of available commands</b>"""

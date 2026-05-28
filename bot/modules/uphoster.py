@@ -1,4 +1,4 @@
-# This file is a part of NEO-WZML (github.com/irisXDR/NEO-WZML)
+# This file is a part of hemanth-WZML (github.com/hemanth/hemanth-WZML)
 
 from ast import literal_eval
 from base64 import b64encode
@@ -53,7 +53,6 @@ from bot.helper.telegram_helper.message_utils import (
     get_tg_link_message,
     send_message,
 )
-
 
 class Uphoster(TaskListener):
     def __init__(
@@ -175,11 +174,11 @@ class Uphoster(TaskListener):
         self.up_dest = args["-up"]
         self.rc_flags = args["-rcf"]
         self.link = args["link"]
-        
+
         cmd = input_list[0].split("@")[0].lower()
         extract_from_cmd = "uz" in cmd or "unzip" in cmd
         compress_from_cmd = not extract_from_cmd and ("z" in cmd or "zip" in cmd)
-        
+
         self.compress = args["-z"] or compress_from_cmd
         self.zip_images = (
             args["-zim"] or args["-zipimage"] or args["-zipimages"]
@@ -207,14 +206,10 @@ class Uphoster(TaskListener):
         self.bot_trans = args["-bt"]
         self.user_trans = args["-ut"]
         self.metadata_dict = self.default_metadata_dict.copy()
-        self.audio_metadata_dict = self.audio_metadata_dict.copy()
-        self.video_metadata_dict = self.video_metadata_dict.copy()
-        self.subtitle_metadata_dict = self.subtitle_metadata_dict.copy()
+
         if args["-meta"]:
             meta = self.metadata_processor.parse_string(args["-meta"])
-            self.metadata_dict = self.metadata_processor.merge_dicts(
-                self.metadata_dict, meta
-            )
+            self.metadata_dict = args["-meta"] or self.metadata_dict
 
         headers = args["-h"]
         is_bulk = args["-b"]
@@ -469,7 +464,6 @@ class Uphoster(TaskListener):
                     f" authorization: Basic {b64encode(auth.encode()).decode('ascii')}"
                 )
             await add_aria2_download(self, path, headers, ratio, seed_time)
-
 
 async def uphoster(client, message):
     bot_loop.create_task(Uphoster(client, message).new_event())
