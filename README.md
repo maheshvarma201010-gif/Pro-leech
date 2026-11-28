@@ -85,6 +85,7 @@ NEO-WZML is built for people who move a lot of files through Telegram and cloud 
 | `-z` / `-e` | Compress or extract before upload |
 | `-zim` | ZIP only images into `Images.zip`, keeping videos/files normal |
 | `-mv` | Merge folder videos into one `.mkv` with FFmpeg concat |
+| `-as` | Split audio tracks from a video into separate files |
 | `-ff` | Run configured FFmpeg command presets |
 | `-ss` / `-sv` | Generate screenshots or sample videos |
 | Metadata tools | Apply title, audio, video, and subtitle metadata |
@@ -165,6 +166,7 @@ Send `/help` inside Telegram for the complete live command list.
 | `-e [password]` | Extract before upload |
 | `-zim` / `-zipimages` | ZIP only images into one archive |
 | `-mv` | Merge videos in a folder |
+| `-as` | Split audio tracks into separate videos |
 | `-up <destination>` | Override upload destination |
 | `-i <N>` | Process consecutive messages as a multi-task |
 | `-ud <name[,name]\|all>` | Select configured Telegram dump destinations |
@@ -175,19 +177,66 @@ Examples:
 /mirror magnet:?xt=urn:btih:... -s -z
 /leech https://example.com/folder -zim
 /leech gdrive-folder-link -mv
+/leech video-link -as
 /mirror link -up remote:path -n CustomName
 ```
 
 ---
 
-## 🧭 Deployment Notes
+## 🧭 Deployment Guide
 
-- 🌐 Port `880` serves the FastAPI web UI, file selector, and qBittorrent proxy.
-- 🔗 Port `8880` is used for `rclone serve` when configured.
-- 🛡️ `docker-compose.yml` includes an optional Gluetun VPN scaffold for torrent traffic.
-- 🍃 MongoDB is required for persistent settings, user data, and task metadata.
-- 🧾 `sample_config.py` is the source of truth for advanced configuration.
-- ⚙️ `update.py` supports a small environment-variable override allow-list for container deployments.
+### 🖥️ VPS Deployment
+
+#### Method 1: One-Click Deploy (Recommended)
+This script handles all system dependencies, Python environment, and repository setup.
+```bash
+wget https://raw.githubusercontent.com/irisXDR/NEO-WZML/master/deploy.sh
+chmod +x deploy.sh
+./deploy.sh
+```
+
+#### Method 2: Manual Setup
+1. **Update System:** `sudo apt update && sudo apt upgrade -y`
+2. **Install Dependencies:** `sudo apt install -y python3 python3-pip python3-venv ffmpeg aria2 qbittorrent git libmagic1`
+3. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
+4. **Create Venv:** `python3 -m venv venv && source venv/bin/activate`
+5. **Install Requirements:** `pip install -r requirements.txt`
+6. **Configure:** `cp sample_config.py config.py` (Edit with your values)
+7. **Start:** `python3 -m bot`
+
+### 🐳 Docker Deployment (Cross-Platform)
+1. **Install Docker & Docker Compose.**
+2. **Clone Repo:** `git clone https://github.com/irisXDR/NEO-WZML.git && cd NEO-WZML`
+3. **Configure:** `cp sample_config.py config.py` (Edit required variables)
+4. **Build & Run:** `docker compose up -d --build`
+5. **Monitor Logs:** `docker compose logs -f`
+
+### 🟣 Heroku Deployment
+NEO-WZML uses the **Heroku Container Stack**.
+
+1. **Install Heroku CLI** and login: `heroku login`
+2. **Create App:** `heroku create your-app-name`
+3. **Set Stack:** `heroku stack:set container`
+4. **Configure Vars:** Go to Heroku Dashboard > Settings > Reveal Config Vars. Add all required variables from `sample_config.py`.
+5. **Deploy:**
+   ```bash
+   git push heroku master
+   ```
+
+### ☁️ Other Platforms (Railway, Render, Koyeb)
+1. **Create Account** on the respective platform.
+2. **New Service:** Connect your GitHub fork of NEO-WZML.
+3. **Build Command:** `uv pip install -r requirements.txt` (if using uv) or `pip install -r requirements.txt`
+4. **Start Command:** `python3 -m bot`
+5. **Environment Variables:** Map all variables from `sample_config.py` to the platform's Environment Settings.
+
+---
+
+## ⚙️ Key Deployment Notes
+- 🌐 **Web UI:** Port `880` serves the file selector. Set `BASE_URL` to your public URL.
+- 🔗 **Rclone Serve:** Uses port `8880` if enabled.
+- 🛡️ **VPN:** `docker-compose.yml` includes optional Gluetun support for secure torrenting.
+- 🍃 **Database:** MongoDB is mandatory for all deployments to store user settings and task states.
 
 ---
 

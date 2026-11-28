@@ -138,6 +138,7 @@ class Uphoster(TaskListener):
             "-tl": "",
             "-ff": set(),
             "-mv": False,
+            "-as": False,
         }
 
         arg_parser(input_list[1:], args)
@@ -196,6 +197,7 @@ class Uphoster(TaskListener):
         self.convert_video = args["-cv"]
 
         self.merge_video = args["-mv"]
+        self.audio_split = args["-as"]
 
         self.hybrid_leech = args["-hl"]
         self.thumbnail_layout = args["-tl"]

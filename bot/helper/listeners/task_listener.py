@@ -286,6 +286,15 @@ class TaskListener(TaskConfig):
             self.size = await get_path_size(up_dir)
             self.clear()
 
+        if self.audio_split:
+            up_path = await self.proceed_audio_split(up_path, gid)
+            if self.is_cancelled:
+                return
+            self.is_file = await aiopath.isfile(up_path)
+            self.name = up_path.replace(f"{up_dir}/", "").split("/", 1)[0]
+            self.size = await get_path_size(up_dir)
+            self.clear()
+
         if self.extract:
             up_path = await self.proceed_extract(up_path, gid)
             if self.is_cancelled:
@@ -617,7 +626,13 @@ class TaskListener(TaskConfig):
                 fmsg = ""
                 for index, (link, name) in enumerate(files.items(), start=1):
                     chat_id, msg_id = link.split("/")[-2:]
-                    fmsg += f"{index}. <a href='{link}'>{name}</a>"
+                    if self.audio_split:
+                        import re
+                        lang_match = re.search(r'\(([^)]+)\)\.[^.]+$', name)
+                        btn_name = f"[{lang_match.group(1)}]" if lang_match else name
+                        fmsg += f"{index}. <a href='{link}'>{btn_name}</a>"
+                    else:
+                        fmsg += f"{index}. <a href='{link}'>{name}</a>"
                     fmsg += "\n"
                     if len(fmsg.encode() + msg.encode()) > 4000:
                         if not (self.bot_pm and self.is_super_chat):
